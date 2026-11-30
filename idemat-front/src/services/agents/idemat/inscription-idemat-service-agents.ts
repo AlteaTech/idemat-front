@@ -57,6 +57,7 @@ async function convertVehicule(v: VehiculeInscriptionParam): Promise<object> {
     ...(v.zoneJ1 && {zoneJ1: v.zoneJ1}),
     ...(v.zoneF3 && {zoneF3: v.zoneF3}),
     ...(carteGrise && {carteGrise}),
+    ...(v.dateFin && {dateFin: v.dateFin}),
   };
 }
 

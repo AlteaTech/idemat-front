@@ -63,6 +63,7 @@ export class CarteAccesComponent implements OnInit {
         result.fileCarteGrise ?? undefined,
         result.zoneJ1 || undefined,
         result.zoneF3 ? Number(result.zoneF3) : undefined,
+        result.dateFin,
       ).subscribe({
         next: () => this.rafraichirUsager(),
         error: err => console.error('Erreur ajout véhicule', err),

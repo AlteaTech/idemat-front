@@ -15,5 +15,6 @@ export interface AjouterVehiculeDioRequest {
     zoneJ1?: string;
     zoneF3?: number;
     carteGrise?: FichierDio;
+    dateFin?: string;
 }
 

@@ -264,6 +264,7 @@ export class InscriptionComponent implements OnInit {
         zoneJ1: v.zoneJ1 || undefined,
         zoneF3: v.zoneF3 || undefined,
         fileCarteGrise: v.fileCarteGrise ?? undefined,
+        dateFin: v.dateFin,
       })) : undefined,
       carteIdentite: isPart ? (this.fileCarteIdentite() ?? undefined) : undefined,
       justificatifDomicile: isPart ? (this.fileJustificatif() ?? undefined) : undefined,

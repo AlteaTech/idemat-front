@@ -12,4 +12,6 @@ export interface AjouterVehiculeDialogResult {
   zoneJ1: string;
   zoneF3: string;
   fileCarteGrise: File | null;
+  /** yyyy-MM-dd, absente si le véhicule n'est pas temporaire. */
+  dateFin?: string;
 }

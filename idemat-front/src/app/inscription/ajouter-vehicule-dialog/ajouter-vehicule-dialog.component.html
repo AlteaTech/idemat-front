@@ -45,6 +45,34 @@
       </mat-form-field>
     }
 
+    <div class="temporaire-row">
+      <!-- Case à cocher dessinée en radio : un radio seul ne peut pas être désactivé, ni à la souris ni au clavier -->
+      <label class="temporaire-label">
+        <input type="checkbox" class="temporaire-input" formControlName="temporaire" />
+        Véhicule temporaire
+      </label>
+
+      @if (form.controls.temporaire.value) {
+        <mat-form-field appearance="outline" class="date-fin" subscriptSizing="dynamic">
+          <mat-label>Date de fin</mat-label>
+          <input matInput formControlName="dateFin" placeholder="JJ/MM/AAAA" autocomplete="off"
+                 [matDatepicker]="calendrier" [min]="aujourdhui" />
+          <mat-datepicker-toggle matIconSuffix [for]="calendrier" />
+          <mat-datepicker #calendrier />
+          @if (!form.controls.dateFin.value) {
+            <mat-hint>Champ obligatoire</mat-hint>
+          }
+          @if (form.controls.dateFin.hasError('matDatepickerParse')) {
+            <mat-error>Date invalide (format JJ/MM/AAAA)</mat-error>
+          } @else if (form.controls.dateFin.hasError('datePassee')) {
+            <mat-error>La date ne peut pas être antérieure à aujourd'hui</mat-error>
+          } @else {
+            <mat-error>Champ obligatoire</mat-error>
+          }
+        </mat-form-field>
+      }
+    </div>
+
     <div class="actions-row">
       <button type="button" class="btn-annuler" (click)="onAnnuler()">Annuler</button>
       <button type="button" class="btn-valider" [disabled]="form.invalid" (click)="onConfirmer()">Valider</button>

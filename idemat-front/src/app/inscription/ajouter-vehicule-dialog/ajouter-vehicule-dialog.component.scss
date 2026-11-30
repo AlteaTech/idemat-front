@@ -36,6 +36,36 @@
 
 .cg-placeholder { font-size: 0.85rem; color: $text-color-muted; text-align: center; font-style: italic; }
 
+.temporaire-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 16px;
+}
+
+.temporaire-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.9rem; font-weight: 600; color: $text-color-secondary;
+  cursor: pointer;
+}
+
+.temporaire-input {
+  appearance: none;
+  flex-shrink: 0;
+  width: 20px; height: 20px;
+  margin: 0;
+  border: 2px solid $text-color-muted; border-radius: 50%;
+  background: $background-white;
+  cursor: pointer;
+  &:checked { border-color: $primary-color; background: radial-gradient($primary-color 0 5px, $background-white 5.5px); }
+  &:focus-visible { outline: 2px solid $primary-color; outline-offset: 2px; }
+}
+
+.date-fin { flex: 1 1 200px; min-width: 0; }
+
 .btn-valider {
   flex: 1;
   background: $primary-color; color: white;

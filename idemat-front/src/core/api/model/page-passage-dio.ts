@@ -17,12 +17,12 @@ export interface PagePassageDio {
     totalElements?: number;
     numberOfElements?: number;
     pageable?: PageableObject;
-    first?: boolean;
-    last?: boolean;
     size?: number;
     content?: Array<PassageDio>;
     number?: number;
     sort?: SortObject;
+    first?: boolean;
+    last?: boolean;
     empty?: boolean;
 }
 

@@ -58,13 +58,14 @@ export class UsagerIdematServiceAgents {
     return this.usagerService.updateMotDePasse({ancienMotDePasse, nouveauMotDePasse});
   }
 
-  addVehicule(immat: string, carteGrise?: File | null, zoneJ1?: string, zoneF3?: number): Observable<void> {
+  addVehicule(immat: string, carteGrise?: File | null, zoneJ1?: string, zoneF3?: number, dateFin?: string): Observable<void> {
     return from(carteGrise ? toFichier(carteGrise) : Promise.resolve(undefined)).pipe(
       switchMap(fichier => this.vehiculeService.ajouterVehicule({
         immatriculation: immat,
         zoneJ1,
         zoneF3,
         ...(fichier && {carteGrise: fichier}),
+        ...(dateFin && {dateFin}),
       }))
     );
   }

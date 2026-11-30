@@ -13,16 +13,16 @@ import { SortObject } from './sort-object';
 
 
 export interface PageHistoriquePassageDio { 
-    totalElements?: number;
     totalPages?: number;
-    pageable?: PageableObject;
+    totalElements?: number;
     numberOfElements?: number;
-    first?: boolean;
-    last?: boolean;
+    pageable?: PageableObject;
     size?: number;
     content?: Array<HistoriquePassageDio>;
     number?: number;
     sort?: SortObject;
+    first?: boolean;
+    last?: boolean;
     empty?: boolean;
 }
 
