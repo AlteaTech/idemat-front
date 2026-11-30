@@ -2,6 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {map, Observable} from 'rxjs';
 import {ContratIdematModel} from '../../../models/idemat/contrat-idemat.model';
 import {ContratControllerService} from '../../../core/api/api/contrat-controller.service';
+import {TypeInscription} from '../../../models/idemat/inscription-idemat.model';
 import {ContratDio} from '../../../core/api/model/contrat-dio';
 
 @Injectable({providedIn: 'root'})
@@ -42,6 +43,13 @@ export class ContratIdematServiceAgents {
       mentionsLegales: r.mentionsLegales ?? undefined,
       hasGuideTri: r.hasGuideTri,
       hasDecompteUnites: r.hasDecompteUnites,
+      typeInscriptionUnique: this.toTypeInscriptionUnique(r),
     };
+  }
+
+  // Aucun type actif sur le contrat (deux booléens à false) : l'usager garde le choix.
+  private toTypeInscriptionUnique(r: ContratDio): TypeInscription | null {
+    if (r.allowInscriptionParticulier === r.allowInscriptionProfessionnel) return null;
+    return r.allowInscriptionProfessionnel ? 'Pro' : 'Part';
   }
 }

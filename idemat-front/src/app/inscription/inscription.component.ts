@@ -35,6 +35,7 @@ import {ContratIdematModel} from '../../models/idemat/contrat-idemat.model';
 import {InscriptionIdematServiceAgents} from '../../services/agents/idemat/inscription-idemat-service-agents';
 import {VehiculeInscriptionParam} from '../../models/idemat/vehicule-inscription-param.model';
 import {TypeInscription} from '../../models/idemat/inscription-idemat.model';
+import {TYPE_INSCRIPTION_PATHS} from '../../constantes/inscription.constantes';
 import {routesConstantes} from '../../constantes/routes.constantes';
 import {InscriptionIdematFormModel} from '../../models/forms/inscription-idemat-form.model';
 import {AjouterVehiculeDialogComponent} from './ajouter-vehicule-dialog/ajouter-vehicule-dialog.component';
@@ -119,14 +120,24 @@ export class InscriptionComponent implements OnInit {
       const contratUrl = params.get('contrat') ?? '';
       const typePath = params.get('type');
       this.contratUrl.set(contratUrl);
-      this.type.set(typePath === 'professionnel' ? 'Pro' : 'Part');
+      this.type.set(typePath === TYPE_INSCRIPTION_PATHS.Pro ? 'Pro' : 'Part');
       this.updateValidators();
       if (!contratUrl) {
         this.router.navigate(['/' + routesConstantes.lienInvalide], {replaceUrl: true});
         return;
       }
       this.contratService.getContratByUrl(contratUrl).subscribe({
-        next: c => this.contrat.set(c),
+        next: c => {
+          const typeUnique = c.typeInscriptionUnique;
+          if (typeUnique && typeUnique !== this.type()) {
+            this.router.navigate(
+              [`/${routesConstantes.creationCompte}/${contratUrl}/${TYPE_INSCRIPTION_PATHS[typeUnique]}`],
+              {replaceUrl: true},
+            );
+            return;
+          }
+          this.contrat.set(c);
+        },
         error: () => this.router.navigate(['/' + routesConstantes.lienInvalide], {replaceUrl: true}),
       });
     });
@@ -147,6 +158,11 @@ export class InscriptionComponent implements OnInit {
   }
 
   protected retour(): void {
+    // Type imposé par le contrat : l'écran de choix renverrait aussitôt sur ce formulaire.
+    if (this.contrat()?.typeInscriptionUnique) {
+      this.router.navigate(['/' + this.contratUrl()]);
+      return;
+    }
     this.router.navigate([`/${routesConstantes.creationCompte}/${this.contratUrl()}`]);
   }
 

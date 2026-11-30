@@ -1,3 +1,5 @@
+import {TypeInscription} from './inscription-idemat.model';
+
 export interface ContratIdematModel {
   idEnseigne: string;
   urlEnseigne: string;
@@ -13,4 +15,6 @@ export interface ContratIdematModel {
   mentionsLegales?: string;
   hasGuideTri: boolean;
   hasDecompteUnites: boolean;
+  /** Seul type de compte ouvert à l'inscription ; null si l'usager doit choisir. */
+  typeInscriptionUnique: TypeInscription | null;
 }
