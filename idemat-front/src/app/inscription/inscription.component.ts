@@ -42,6 +42,7 @@ import {AjouterVehiculeDialogResult} from '../../models/idemat/ajouter-vehicule-
 import {EmailNonEnvoyeDialogComponent} from './email-non-envoye-dialog/email-non-envoye-dialog.component';
 import {LinkifyPipe} from '../../pipes/linkify.pipe';
 import {messageImmatriculationDejaUtilisee} from '../../core/erreurs/immatriculation-erreur';
+import {messageFichierRefuse, verifierFichier} from '../../core/fichiers/fichier-idemat';
 import {siretValidator} from '../../validateurs/siret.validator';
 
 @Component({
@@ -80,9 +81,9 @@ export class InscriptionComponent implements OnInit {
   protected fileCarteIdentite = signal<File | null>(null);
   protected fileJustificatif = signal<File | null>(null);
   protected fileKbis = signal<File | null>(null);
-  protected erreurCarteIdentite = signal(false);
-  protected erreurJustificatif = signal(false);
-  protected erreurKbis = signal(false);
+  protected erreurCarteIdentite = signal('');
+  protected erreurJustificatif = signal('');
+  protected erreurKbis = signal('');
 
   protected vehicules = signal<AjouterVehiculeDialogResult[]>([]);
 
@@ -160,11 +161,24 @@ export class InscriptionComponent implements OnInit {
     }
   }
 
-  protected onFileChange(event: Event, type: 'ci' | 'jd' | 'kbis'): void {
-    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
-    if (type === 'ci') { this.fileCarteIdentite.set(file); this.erreurCarteIdentite.set(false); }
-    if (type === 'jd') { this.fileJustificatif.set(file); this.erreurJustificatif.set(false); }
-    if (type === 'kbis') { this.fileKbis.set(file); this.erreurKbis.set(false); }
+  protected async onFileChange(event: Event, type: 'ci' | 'jd' | 'kbis'): Promise<void> {
+    const {fichier, erreur} = {
+      ci: {fichier: this.fileCarteIdentite, erreur: this.erreurCarteIdentite},
+      jd: {fichier: this.fileJustificatif, erreur: this.erreurJustificatif},
+      kbis: {fichier: this.fileKbis, erreur: this.erreurKbis},
+    }[type];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    fichier.set(null);
+    erreur.set('');
+    if (!file) return;
+
+    const message = await verifierFichier(file);
+    // Un autre fichier a été choisi pendant la lecture
+    if (input.files?.[0] !== file) return;
+    erreur.set(message ?? '');
+    if (message) input.value = '';
+    else fichier.set(file);
   }
 
   protected onAjouterVehicule(): void {
@@ -198,9 +212,9 @@ export class InscriptionComponent implements OnInit {
       const isPart = this.type() === 'Part';
       const isPro = this.type() === 'Pro';
       let hasError = false;
-      if (isPart && !this.fileCarteIdentite()) { this.erreurCarteIdentite.set(true); hasError = true; }
-      if (isPart && !this.fileJustificatif()) { this.erreurJustificatif.set(true); hasError = true; }
-      if (isPro && !this.fileKbis()) { this.erreurKbis.set(true); hasError = true; }
+      if (isPart && !this.fileCarteIdentite()) { this.erreurCarteIdentite.set("Vous devez joindre votre carte d'identité"); hasError = true; }
+      if (isPart && !this.fileJustificatif()) { this.erreurJustificatif.set("Vous devez joindre votre justificatif de domicile"); hasError = true; }
+      if (isPro && !this.fileKbis()) { this.erreurKbis.set("Vous devez joindre votre Kbis"); hasError = true; }
       if (hasError) return;
     }
     this.currentStep.update(s => s + 1);
@@ -225,18 +239,18 @@ export class InscriptionComponent implements OnInit {
   protected onSubmit(): void {
     const isPart = this.type() === 'Part';
     const isPro = this.type() === 'Pro';
-    this.erreurCarteIdentite.set(false);
-    this.erreurJustificatif.set(false);
-    this.erreurKbis.set(false);
+    this.erreurCarteIdentite.set('');
+    this.erreurJustificatif.set('');
+    this.erreurKbis.set('');
     this.erreurEmail.set('');
     this.erreurVehicules.set('');
 
     if (this.form.invalid) return;
 
     let hasError = false;
-    if (isPart && !this.fileCarteIdentite()) { this.erreurCarteIdentite.set(true); hasError = true; }
-    if (isPart && !this.fileJustificatif()) { this.erreurJustificatif.set(true); hasError = true; }
-    if (isPro && !this.fileKbis()) { this.erreurKbis.set(true); hasError = true; }
+    if (isPart && !this.fileCarteIdentite()) { this.erreurCarteIdentite.set("Vous devez joindre votre carte d'identité"); hasError = true; }
+    if (isPart && !this.fileJustificatif()) { this.erreurJustificatif.set("Vous devez joindre votre justificatif de domicile"); hasError = true; }
+    if (isPro && !this.fileKbis()) { this.erreurKbis.set("Vous devez joindre votre Kbis"); hasError = true; }
     if (hasError) return;
 
     this.enCours.set(true);
@@ -281,6 +295,11 @@ export class InscriptionComponent implements OnInit {
         const erreurImmatriculation = messageImmatriculationDejaUtilisee(err);
         if (erreurImmatriculation) {
           this.afficherErreurVehicules(erreurImmatriculation);
+          return;
+        }
+        const erreurFichier = messageFichierRefuse(err);
+        if (erreurFichier) {
+          this.erreurEmail.set(erreurFichier);
           return;
         }
         let isEmailError = false;
