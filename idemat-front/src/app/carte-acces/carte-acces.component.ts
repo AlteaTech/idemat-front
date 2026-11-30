@@ -9,6 +9,7 @@ import {ContratIdematServiceAgents} from '../../services/agents/idemat/contrat-i
 import {UsagerIdematModel} from '../../models/idemat/usager-idemat.model';
 import {VehiculeIdematModel} from '../../models/idemat/vehicule-idemat.model';
 import {ContratIdematModel} from '../../models/idemat/contrat-idemat.model';
+import {messageFichierRefuse} from '../../core/fichiers/fichier-idemat';
 import {messageImmatriculationDejaUtilisee} from '../../core/erreurs/immatriculation-erreur';
 import {routesConstantes} from '../../constantes/routes.constantes';
 import {AjouterVehiculeDialogComponent} from '../inscription/ajouter-vehicule-dialog/ajouter-vehicule-dialog.component';
@@ -70,7 +71,7 @@ export class CarteAccesComponent implements OnInit {
         next: () => this.rafraichirUsager(),
         error: err => {
           console.error('Erreur ajout véhicule', err);
-          this.erreurVehicule.set(messageImmatriculationDejaUtilisee(err) ?? '');
+          this.erreurVehicule.set(messageImmatriculationDejaUtilisee(err) ?? messageFichierRefuse(err) ?? '');
         },
       });
     });

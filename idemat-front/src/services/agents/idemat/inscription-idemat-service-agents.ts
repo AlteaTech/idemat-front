@@ -2,7 +2,7 @@ import {inject, Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {from, Observable, switchMap} from 'rxjs';
 import {Configuration} from '../../../core/api';
-import {FichierIdematParam} from '../../../models/idemat/fichier-idemat-param.model';
+import {toFichier} from '../../../core/fichiers/fichier-idemat';
 import {InscriptionIdematParams} from '../../../models/idemat/inscription-idemat-params.model';
 import {InscriptionResultIdematModel} from '../../../models/idemat/inscription-result-idemat.model';
 import {VehiculeInscriptionParam} from '../../../models/idemat/vehicule-inscription-param.model';
@@ -58,17 +58,4 @@ async function convertVehicule(v: VehiculeInscriptionParam): Promise<object> {
     ...(v.zoneF3 && {zoneF3: v.zoneF3}),
     ...(carteGrise && {carteGrise}),
   };
-}
-
-function toFichier(file: File): Promise<FichierIdematParam> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      // dataUrl format: "data:<mimeType>;base64,<base64>" — on extrait uniquement la partie base64
-      const base64 = (reader.result as string).split(',')[1];
-      resolve({base64, mimeType: file.type, nomFichier: file.name});
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
 }

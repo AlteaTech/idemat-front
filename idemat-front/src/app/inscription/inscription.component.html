@@ -179,7 +179,7 @@
                 <span class="file-placeholder">{{ fileKbis()?.name ?? 'Aucun fichier sélectionné' }}</span>
               </div>
               @if (erreurKbis()) {
-                <p class="field-error">Vous devez joindre votre Kbis</p>
+                <p class="field-error" role="alert">{{ erreurKbis() }}</p>
               }
             </div>
           }
@@ -198,7 +198,7 @@
                 <span class="file-placeholder">{{ fileCarteIdentite()?.name ?? 'Aucun fichier sélectionné' }}</span>
               </div>
               @if (erreurCarteIdentite()) {
-                <p class="field-error">Vous devez joindre votre carte d'identité</p>
+                <p class="field-error" role="alert">{{ erreurCarteIdentite() }}</p>
               }
             </div>
 
@@ -215,7 +215,7 @@
                 <span class="file-placeholder">{{ fileJustificatif()?.name ?? 'Aucun fichier sélectionné' }}</span>
               </div>
               @if (erreurJustificatif()) {
-                <p class="field-error">Vous devez joindre votre justificatif de domicile</p>
+                <p class="field-error" role="alert">{{ erreurJustificatif() }}</p>
               }
             </div>
           }
@@ -435,7 +435,7 @@
                   <span class="file-placeholder">{{ fileCarteIdentite()?.name ?? 'Aucun fichier sélectionné' }}</span>
                 </div>
                 @if (erreurCarteIdentite()) {
-                  <p class="field-error">Vous devez joindre votre carte d'identité</p>
+                  <p class="field-error" role="alert">{{ erreurCarteIdentite() }}</p>
                 }
 
                 <div class="step-section-header step-section-header--mt">
@@ -449,7 +449,7 @@
                   <span class="file-placeholder">{{ fileJustificatif()?.name ?? 'Aucun fichier sélectionné' }}</span>
                 </div>
                 @if (erreurJustificatif()) {
-                  <p class="field-error">Vous devez joindre votre justificatif de domicile</p>
+                  <p class="field-error" role="alert">{{ erreurJustificatif() }}</p>
                 }
               }
 
@@ -465,7 +465,7 @@
                   <span class="file-placeholder">{{ fileKbis()?.name ?? 'Aucun fichier sélectionné' }}</span>
                 </div>
                 @if (erreurKbis()) {
-                  <p class="field-error">Vous devez joindre votre Kbis</p>
+                  <p class="field-error" role="alert">{{ erreurKbis() }}</p>
                 }
               }
 
