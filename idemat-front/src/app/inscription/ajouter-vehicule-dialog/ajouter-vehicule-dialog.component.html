@@ -23,7 +23,7 @@
       </span>
       
       @if (erreurFichier()) {
-        <p class="field-error">Veuillez joindre la carte grise</p>
+        <p class="field-error" role="alert">{{ erreurFichier() }}</p>
       }
     </div>
 

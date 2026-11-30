@@ -8,6 +8,7 @@ import {MatSelectModule} from '@angular/material/select';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatIconModule} from '@angular/material/icon';
 import {ZONES_J1} from '../../../constantes/inscription.constantes';
+import {verifierFichier} from '../../../core/fichiers/fichier-idemat';
 import {MajusculeOnlyDirective} from '../../../directives/majuscule-only.directive';
 import {AlphaNumOnlyDirective} from '../../../directives/alpha-num-only.directive';
 import {ChiffresOnlyDirective} from '../../../directives/chiffres-only.directive';
@@ -28,7 +29,7 @@ export class AjouterVehiculeDialogComponent {
   protected readonly data = inject<AjouterVehiculeDialogData>(MAT_DIALOG_DATA);
 
   protected fileCarteGrise = signal<File | null>(null);
-  protected erreurFichier = signal(false);
+  protected erreurFichier = signal('');
 
   readonly zonesJ1 = ZONES_J1;
   protected readonly aujourdhui = new Date();
@@ -58,10 +59,19 @@ export class AjouterVehiculeDialogComponent {
   get contrat() { return this.data.contrat; }
   get showZones() { return this.data.contrat.demandeZoneJ1F3; }
 
-  protected onFileChange(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0] ?? null;
-    this.fileCarteGrise.set(file);
-    this.erreurFichier.set(false);
+  protected async onFileChange(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    this.fileCarteGrise.set(null);
+    this.erreurFichier.set('');
+    if (!file) return;
+
+    const erreur = await verifierFichier(file);
+    // Un autre fichier a été choisi pendant la lecture
+    if (input.files?.[0] !== file) return;
+    this.erreurFichier.set(erreur ?? '');
+    if (erreur) input.value = '';
+    else this.fileCarteGrise.set(file);
   }
 
   private onTemporaireChange(temporaire: boolean): void {
@@ -72,7 +82,7 @@ export class AjouterVehiculeDialogComponent {
 
   protected onConfirmer(): void {
     if (this.form.invalid) return;
-    if (!this.fileCarteGrise()) { this.erreurFichier.set(true); return; }
+    if (!this.fileCarteGrise()) { this.erreurFichier.set('Veuillez joindre la carte grise'); return; }
     const {immatriculation, zoneJ1, zoneF3, temporaire, dateFin} = this.form.getRawValue();
     const label = this.showZones && zoneJ1 && zoneF3
       ? `${immatriculation} (${zoneJ1}-${zoneF3} kg)`

@@ -5,7 +5,7 @@ import {VehiculeIdematModel} from '../../../models/idemat/vehicule-idemat.model'
 import {UsagerControllerService} from '../../../core/api/api/usager-controller.service';
 import {VehiculeControllerService} from '../../../core/api/api/vehicule-controller.service';
 import {MotDePasseControllerService} from '../../../core/api/api/mot-de-passe-controller.service';
-import {FichierIdematParam} from '../../../models/idemat/fichier-idemat-param.model';
+import {toFichier} from '../../../core/fichiers/fichier-idemat';
 
 @Injectable({providedIn: 'root'})
 export class UsagerIdematServiceAgents {
@@ -81,16 +81,4 @@ export class UsagerIdematServiceAgents {
   demanderResetPassword(email: string, contratId: number): Observable<void> {
     return this.motDePasseService.demanderReset({courriel: email, contratId});
   }
-}
-
-function toFichier(file: File): Promise<FichierIdematParam> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const base64 = (reader.result as string).split(',')[1];
-      resolve({base64, mimeType: file.type, nomFichier: file.name});
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
 }
