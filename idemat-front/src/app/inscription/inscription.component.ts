@@ -41,6 +41,7 @@ import {AjouterVehiculeDialogComponent} from './ajouter-vehicule-dialog/ajouter-
 import {AjouterVehiculeDialogResult} from '../../models/idemat/ajouter-vehicule-dialog.model';
 import {EmailNonEnvoyeDialogComponent} from './email-non-envoye-dialog/email-non-envoye-dialog.component';
 import {LinkifyPipe} from '../../pipes/linkify.pipe';
+import {messageImmatriculationDejaUtilisee} from '../../core/erreurs/immatriculation-erreur';
 import {siretValidator} from '../../validateurs/siret.validator';
 
 @Component({
@@ -73,6 +74,7 @@ export class InscriptionComponent implements OnInit {
   protected type = signal<TypeInscription>('Part');
   protected enCours = signal(false);
   protected erreurEmail = signal('');
+  protected erreurVehicules = signal('');
   protected currentStep = signal(0);
 
   protected fileCarteIdentite = signal<File | null>(null);
@@ -172,11 +174,14 @@ export class InscriptionComponent implements OnInit {
       maxWidth: '480px',
     });
     dialogRef.afterClosed().subscribe((result: AjouterVehiculeDialogResult | undefined) => {
-      if (result) this.vehicules.update(list => [...list, result]);
+      if (!result) return;
+      this.erreurVehicules.set('');
+      this.vehicules.update(list => [...list, result]);
     });
   }
 
   protected onSupprimerVehicule(vehicule: AjouterVehiculeDialogResult): void {
+    this.erreurVehicules.set('');
     this.vehicules.update(list => list.filter(v => v !== vehicule));
   }
 
@@ -209,6 +214,14 @@ export class InscriptionComponent implements OnInit {
     }
   }
 
+  private afficherErreurVehicules(message: string): void {
+    this.erreurVehicules.set(message);
+    const etape = this.steps().indexOf('vehicules');
+    if (!this.isDesktop() && etape >= 0) this.currentStep.set(etape);
+    // Laisse Angular afficher le message avant de faire défiler la page jusqu'à lui
+    setTimeout(() => document.getElementById('erreurVehicules')?.scrollIntoView({behavior: 'smooth', block: 'center'}));
+  }
+
   protected onSubmit(): void {
     const isPart = this.type() === 'Part';
     const isPro = this.type() === 'Pro';
@@ -216,6 +229,7 @@ export class InscriptionComponent implements OnInit {
     this.erreurJustificatif.set(false);
     this.erreurKbis.set(false);
     this.erreurEmail.set('');
+    this.erreurVehicules.set('');
 
     if (this.form.invalid) return;
 
@@ -264,6 +278,11 @@ export class InscriptionComponent implements OnInit {
       },
       error: (err) => {
         this.enCours.set(false);
+        const erreurImmatriculation = messageImmatriculationDejaUtilisee(err);
+        if (erreurImmatriculation) {
+          this.afficherErreurVehicules(erreurImmatriculation);
+          return;
+        }
         let isEmailError = false;
         if (err.status === 409) {
           this.erreurEmail.set('Un compte existe déjà avec cette adresse e-mail');

@@ -156,6 +156,9 @@
                 }
               }
 
+              @if (erreurVehicules()) {
+                <p id="erreurVehicules" class="field-error" role="alert">{{ erreurVehicules() }}</p>
+              }
               <button type="button" class="btn-ajouter-vehicule" (click)="onAjouterVehicule()">
                 Ajouter un véhicule
               </button>
@@ -411,6 +414,9 @@
                 </div>
               }
 
+              @if (erreurVehicules()) {
+                <p id="erreurVehicules" class="field-error" role="alert">{{ erreurVehicules() }}</p>
+              }
               <button type="button" class="btn-ajouter-vehicule" (click)="onAjouterVehicule()">
                 Ajouter un véhicule
               </button>
