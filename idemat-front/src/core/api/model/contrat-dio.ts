@@ -26,5 +26,7 @@ export interface ContratDio {
     mentionsLegales?: string;
     hasGuideTri: boolean;
     hasDecompteUnites: boolean;
+    allowInscriptionParticulier: boolean;
+    allowInscriptionProfessionnel: boolean;
 }
 
