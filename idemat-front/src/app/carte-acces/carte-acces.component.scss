@@ -71,3 +71,5 @@
   cursor: pointer; transition: opacity 0.15s;
   &:hover { opacity: 0.85; }
 }
+
+.field-error { font-size: 0.75rem; color: $error-color; margin: 4px 0; }

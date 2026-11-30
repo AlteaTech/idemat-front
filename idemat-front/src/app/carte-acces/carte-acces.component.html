@@ -93,6 +93,9 @@
           </div>
         }
 
+        @if (erreurVehicule()) {
+          <p class="field-error" role="alert">{{ erreurVehicule() }}</p>
+        }
         <button type="button" class="btn-ajouter-vehicule" (click)="onOuvrirDialogVehicule()">
           Ajouter un véhicule
         </button>

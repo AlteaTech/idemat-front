@@ -9,6 +9,7 @@ import {ContratIdematServiceAgents} from '../../services/agents/idemat/contrat-i
 import {UsagerIdematModel} from '../../models/idemat/usager-idemat.model';
 import {VehiculeIdematModel} from '../../models/idemat/vehicule-idemat.model';
 import {ContratIdematModel} from '../../models/idemat/contrat-idemat.model';
+import {messageImmatriculationDejaUtilisee} from '../../core/erreurs/immatriculation-erreur';
 import {routesConstantes} from '../../constantes/routes.constantes';
 import {AjouterVehiculeDialogComponent} from '../inscription/ajouter-vehicule-dialog/ajouter-vehicule-dialog.component';
 import {AjouterVehiculeDialogResult} from '../../models/idemat/ajouter-vehicule-dialog.model';
@@ -31,6 +32,7 @@ export class CarteAccesComponent implements OnInit {
   protected contrat = signal<ContratIdematModel | null>(null);
   protected qrCodeUrl = signal<string>('');
   protected loading = signal(true);
+  protected erreurVehicule = signal('');
 
   ngOnInit(): void {
     this.usagerService.getUsager().subscribe(async u => {
@@ -51,6 +53,7 @@ export class CarteAccesComponent implements OnInit {
   }
 
   protected onOuvrirDialogVehicule(): void {
+    this.erreurVehicule.set('');
     const ref = this.dialog.open(AjouterVehiculeDialogComponent, {
       data: {contrat: this.contrat()!, isPro: this.usager()!.isPro},
       width: '95vw',
@@ -65,12 +68,16 @@ export class CarteAccesComponent implements OnInit {
         result.zoneF3 ? Number(result.zoneF3) : undefined,
       ).subscribe({
         next: () => this.rafraichirUsager(),
-        error: err => console.error('Erreur ajout véhicule', err),
+        error: err => {
+          console.error('Erreur ajout véhicule', err);
+          this.erreurVehicule.set(messageImmatriculationDejaUtilisee(err) ?? '');
+        },
       });
     });
   }
 
   protected onSupprimerVehicule(vehicule: VehiculeIdematModel): void {
+    this.erreurVehicule.set('');
     const ref = this.dialog.open(ConfirmationSuppressionVehiculeComponent, {
       data: {immatriculation: vehicule.immatriculation},
       width: '400px',
