@@ -11,6 +11,11 @@ import {errorInterceptor} from '../core/interceptors/error.interceptor';
 
 import {MatPaginatorIntl} from '@angular/material/paginator';
 import {MatPaginatorIntlFr} from './core/i18n/mat-paginator-intl-fr';
+import {DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE} from '@angular/material/core';
+import {MatDatepickerIntl} from '@angular/material/datepicker';
+import {DateAdapterFr} from './core/i18n/date-adapter-fr';
+import {MatDatepickerIntlFr} from './core/i18n/mat-datepicker-intl-fr';
+import {DATE_FORMATS_FR} from '../constantes/date.constantes';
 import {MAT_FORM_FIELD_DEFAULT_OPTIONS} from '@angular/material/form-field';
 import {provideAnimations} from '@angular/platform-browser/animations';
 import {loaderInterceptor} from '../core/interceptors/loader.interceptor';
@@ -37,6 +42,10 @@ export const appConfig: ApplicationConfig = {
 
 
     {provide: MatPaginatorIntl, useClass: MatPaginatorIntlFr},
+    {provide: MatDatepickerIntl, useClass: MatDatepickerIntlFr},
+    {provide: DateAdapter, useClass: DateAdapterFr},
+    {provide: MAT_DATE_FORMATS, useValue: DATE_FORMATS_FR},
+    {provide: MAT_DATE_LOCALE, useValue: 'fr-FR'},
     {provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: {hideRequiredMarker: true}}
   ]
 };

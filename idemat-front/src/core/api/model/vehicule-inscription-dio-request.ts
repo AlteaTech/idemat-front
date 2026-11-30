@@ -15,5 +15,6 @@ export interface VehiculeInscriptionDioRequest {
     zoneJ1?: string;
     zoneF3?: number;
     carteGrise?: FichierDio;
+    dateFin?: string;
 }
 

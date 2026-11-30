@@ -47,6 +47,20 @@ html {
   ));
 }
 
+// Même correctif de couleur de marque que les slide-toggle, pour le calendrier.
+html {
+  @include mat.datepicker-overrides((
+    calendar-container-background-color: white,
+    calendar-date-selected-state-background-color: $primary-color,
+    calendar-date-selected-state-text-color: white,
+    calendar-date-today-outline-color: $primary-color,
+    calendar-date-today-selected-state-outline-color: $primary-color,
+    calendar-date-hover-state-background-color: rgba($primary-color, 0.12),
+    calendar-date-focus-state-background-color: rgba($primary-color, 0.12),
+    toggle-active-state-icon-color: $primary-color,
+  ));
+}
+
 // 3. --- BASE & TYPOGRAPHY ---
 html, body {
   height: 100%;

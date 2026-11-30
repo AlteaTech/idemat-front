@@ -1,20 +1,24 @@
 import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from '@angular/material/dialog';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatSelectModule} from '@angular/material/select';
+import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatIconModule} from '@angular/material/icon';
 import {ZONES_J1} from '../../../constantes/inscription.constantes';
 import {MajusculeOnlyDirective} from '../../../directives/majuscule-only.directive';
 import {AlphaNumOnlyDirective} from '../../../directives/alpha-num-only.directive';
 import {ChiffresOnlyDirective} from '../../../directives/chiffres-only.directive';
+import {formatDateApi} from '../../../utils/date.utils';
+import {dateNonPasseeValidator} from '../../../validateurs/date-non-passee.validator';
 import {VehiculeFormModel} from '../../../models/forms/vehicule-form.model';
 import {AjouterVehiculeDialogData, AjouterVehiculeDialogResult} from '../../../models/idemat/ajouter-vehicule-dialog.model';
 
 @Component({
   selector: 'app-ajouter-vehicule-dialog',
-  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatIconModule, MajusculeOnlyDirective, AlphaNumOnlyDirective, ChiffresOnlyDirective],
+  imports: [ReactiveFormsModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatDatepickerModule, MatIconModule, MajusculeOnlyDirective, AlphaNumOnlyDirective, ChiffresOnlyDirective],
   templateUrl: './ajouter-vehicule-dialog.component.html',
   styleUrl: './ajouter-vehicule-dialog.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -27,6 +31,7 @@ export class AjouterVehiculeDialogComponent {
   protected erreurFichier = signal(false);
 
   readonly zonesJ1 = ZONES_J1;
+  protected readonly aujourdhui = new Date();
 
   protected form = new FormGroup<VehiculeFormModel>({
     immatriculation: new FormControl(this.data.immatriculation ?? '', {nonNullable: true, validators: [Validators.required]}),
@@ -40,7 +45,15 @@ export class AjouterVehiculeDialogComponent {
         ? [Validators.required, Validators.pattern('^[0-9]+$')]
         : [Validators.pattern('^[0-9]+$')],
     }),
+    temporaire: new FormControl(false, {nonNullable: true}),
+    dateFin: new FormControl<Date | null>(null),
   });
+
+  constructor() {
+    this.form.controls.temporaire.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe(temporaire => this.onTemporaireChange(temporaire));
+  }
 
   get contrat() { return this.data.contrat; }
   get showZones() { return this.data.contrat.demandeZoneJ1F3; }
@@ -51,14 +64,25 @@ export class AjouterVehiculeDialogComponent {
     this.erreurFichier.set(false);
   }
 
+  private onTemporaireChange(temporaire: boolean): void {
+    const dateFin = this.form.controls.dateFin;
+    dateFin.setValidators(temporaire ? [Validators.required, dateNonPasseeValidator] : null);
+    dateFin.reset();
+  }
+
   protected onConfirmer(): void {
     if (this.form.invalid) return;
     if (!this.fileCarteGrise()) { this.erreurFichier.set(true); return; }
-    const {immatriculation, zoneJ1, zoneF3} = this.form.getRawValue();
+    const {immatriculation, zoneJ1, zoneF3, temporaire, dateFin} = this.form.getRawValue();
     const label = this.showZones && zoneJ1 && zoneF3
       ? `${immatriculation} (${zoneJ1}-${zoneF3} kg)`
       : immatriculation;
-    this.dialogRef.close({label, immatriculation, zoneJ1, zoneF3, fileCarteGrise: this.fileCarteGrise()} as AjouterVehiculeDialogResult);
+    const result: AjouterVehiculeDialogResult = {
+      label, immatriculation, zoneJ1, zoneF3,
+      fileCarteGrise: this.fileCarteGrise(),
+      ...(temporaire && dateFin && {dateFin: formatDateApi(dateFin)}),
+    };
+    this.dialogRef.close(result);
   }
 
   protected onAnnuler(): void {
