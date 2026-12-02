@@ -8,7 +8,7 @@ import {MatSelectModule} from '@angular/material/select';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import {MatIconModule} from '@angular/material/icon';
 import {ZONES_J1} from '../../../constantes/inscription.constantes';
-import {verifierFichier} from '../../../core/fichiers/fichier-idemat';
+import {preparerFichier} from '../../../core/fichiers/fichier-idemat';
 import {MajusculeOnlyDirective} from '../../../directives/majuscule-only.directive';
 import {AlphaNumOnlyDirective} from '../../../directives/alpha-num-only.directive';
 import {ChiffresOnlyDirective} from '../../../directives/chiffres-only.directive';
@@ -66,12 +66,15 @@ export class AjouterVehiculeDialogComponent {
     this.erreurFichier.set('');
     if (!file) return;
 
-    const erreur = await verifierFichier(file);
+    const resultat = await preparerFichier(file);
     // Un autre fichier a été choisi pendant la lecture
     if (input.files?.[0] !== file) return;
-    this.erreurFichier.set(erreur ?? '');
-    if (erreur) input.value = '';
-    else this.fileCarteGrise.set(file);
+    if (typeof resultat === 'string') {
+      this.erreurFichier.set(resultat);
+      input.value = '';
+    } else {
+      this.fileCarteGrise.set(resultat);
+    }
   }
 
   private onTemporaireChange(temporaire: boolean): void {

@@ -43,7 +43,7 @@ import {AjouterVehiculeDialogResult} from '../../models/idemat/ajouter-vehicule-
 import {EmailNonEnvoyeDialogComponent} from './email-non-envoye-dialog/email-non-envoye-dialog.component';
 import {LinkifyPipe} from '../../pipes/linkify.pipe';
 import {messageImmatriculationDejaUtilisee} from '../../core/erreurs/immatriculation-erreur';
-import {messageFichierRefuse, verifierFichier} from '../../core/fichiers/fichier-idemat';
+import {messageFichierRefuse, preparerFichier} from '../../core/fichiers/fichier-idemat';
 import {siretValidator} from '../../validateurs/siret.validator';
 
 @Component({
@@ -189,12 +189,15 @@ export class InscriptionComponent implements OnInit {
     erreur.set('');
     if (!file) return;
 
-    const message = await verifierFichier(file);
+    const resultat = await preparerFichier(file);
     // Un autre fichier a été choisi pendant la lecture
     if (input.files?.[0] !== file) return;
-    erreur.set(message ?? '');
-    if (message) input.value = '';
-    else fichier.set(file);
+    if (typeof resultat === 'string') {
+      erreur.set(resultat);
+      input.value = '';
+    } else {
+      fichier.set(resultat);
+    }
   }
 
   protected onAjouterVehicule(): void {

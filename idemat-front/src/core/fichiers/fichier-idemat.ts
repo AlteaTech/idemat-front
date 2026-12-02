@@ -1,5 +1,6 @@
 import {HttpErrorResponse} from '@angular/common/http';
 import {FichierIdematParam} from '../../models/idemat/fichier-idemat-param.model';
+import {TAILLE_MAX_FICHIER_MO, TAILLE_MAX_FICHIER_OCTETS} from '../../constantes/fichiers.constantes';
 
 // Extensions, signatures et messages identiques à ceux du back (FichierHelper).
 const MIME_PAR_EXTENSION = new Map<string, string>([
@@ -10,9 +11,29 @@ const MIME_PAR_EXTENSION = new Map<string, string>([
   ['gif', 'image/gif'],
 ]);
 const ZONE_ENTETE_PDF = 1024;
+// Au-delà, Safari iOS ne dessine plus le canvas (limite ~16,7 millions de pixels).
+const PIXELS_MAX_CANVAS = 16_000_000;
+const QUALITES_JPEG = [0.85, 0.7];
+const FACTEUR_REDUCTION_DIMENSIONS = 0.75;
+const ESSAIS_REDUCTION_MAX = 8;
 
-/** Message d'erreur si le fichier est refusé (extension ou contenu non conforme), sinon null (idbatv7#547). */
-export async function verifierFichier(file: File): Promise<string | null> {
+/**
+ * Fichier prêt à l'envoi, ou message d'erreur s'il est refusé (idbatv7#547).
+ * Au-delà de la taille max, une image est recompressée en JPEG pour passer dessous ; un PDF est refusé.
+ */
+export async function preparerFichier(file: File): Promise<File | string> {
+  const erreur = await verifierFichier(file);
+  if (erreur) return erreur;
+  if (file.size <= TAILLE_MAX_FICHIER_OCTETS) return file;
+  if (mimeSelonExtension(file.name) === 'application/pdf') {
+    return `Le fichier "${file.name}" dépasse la taille maximale autorisée (${TAILLE_MAX_FICHIER_MO} Mo).`;
+  }
+  return await reduireImage(file)
+    ?? `Le fichier "${file.name}" n'a pas pu être réduit sous ${TAILLE_MAX_FICHIER_MO} Mo.`;
+}
+
+/** Message d'erreur si le fichier est refusé (extension ou contenu non conforme), sinon null. */
+async function verifierFichier(file: File): Promise<string | null> {
   const mimeAttendu = mimeSelonExtension(file.name);
   if (!mimeAttendu) {
     return `Le fichier "${file.name}" est refusé : seuls les fichiers .pdf, .jpg, .jpeg, .png et .gif sont acceptés.`;
@@ -52,6 +73,48 @@ export function toFichier(file: File): Promise<FichierIdematParam> {
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+}
+
+/**
+ * Toujours en JPEG, même depuis un PNG ou un GIF : c'est le seul format où la compression fait vraiment
+ * baisser le poids. Le fichier est renommé en .jpg, sinon le contrôle extension/contenu (front et back) le rejetterait.
+ */
+async function reduireImage(file: File): Promise<File | null> {
+  let image: ImageBitmap;
+  try {
+    image = await createImageBitmap(file, {imageOrientation: 'from-image'});
+  } catch {
+    return null;
+  }
+  try {
+    let echelle = Math.min(1, Math.sqrt(PIXELS_MAX_CANVAS / (image.width * image.height)));
+    for (let essai = 0; essai < ESSAIS_REDUCTION_MAX; essai++) {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.width * echelle));
+      canvas.height = Math.max(1, Math.round(image.height * echelle));
+      const contexte = canvas.getContext('2d');
+      if (!contexte) return null;
+      // Fond blanc : le JPEG n'a pas de transparence, sinon elle deviendrait noire
+      contexte.fillStyle = 'white';
+      contexte.fillRect(0, 0, canvas.width, canvas.height);
+      contexte.drawImage(image, 0, 0, canvas.width, canvas.height);
+      for (const qualite of QUALITES_JPEG) {
+        const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', qualite));
+        if (blob && blob.size <= TAILLE_MAX_FICHIER_OCTETS) {
+          return new File([blob], nomEnJpg(file.name), {type: 'image/jpeg'});
+        }
+      }
+      echelle *= FACTEUR_REDUCTION_DIMENSIONS;
+    }
+    return null;
+  } finally {
+    image.close();
+  }
+}
+
+function nomEnJpg(nom: string): string {
+  const point = nom.lastIndexOf('.');
+  return `${point < 0 ? nom : nom.slice(0, point)}.jpg`;
 }
 
 function mimeSelonExtension(nom: string): string | undefined {
