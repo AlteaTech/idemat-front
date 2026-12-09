@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, Component, inject, OnInit, signal} from '@angular/core';
+import {DatePipe} from '@angular/common';
 import {Router} from '@angular/router';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatDialog} from '@angular/material/dialog';
@@ -18,7 +19,7 @@ import {ConfirmationSuppressionVehiculeComponent} from './confirmation-suppressi
 
 @Component({
   selector: 'app-carte-acces',
-  imports: [MatProgressSpinnerModule],
+  imports: [MatProgressSpinnerModule, DatePipe],
   templateUrl: './carte-acces.component.html',
   styleUrl: './carte-acces.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

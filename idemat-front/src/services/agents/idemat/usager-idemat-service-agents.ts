@@ -41,6 +41,7 @@ export class UsagerIdematServiceAgents {
           zoneJ1: v.zoneJ1 ?? undefined,
           zoneF3: v.zoneF3 ?? undefined,
           enAttente: v.enAttente,
+          dateFin: v.dateFin ?? undefined,
         })),
       };
     }));
