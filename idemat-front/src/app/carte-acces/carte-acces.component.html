@@ -79,7 +79,7 @@
             }
             <span class="vehicule-immat">{{ v.immatriculation }}</span>
             @if (v.dateFin) {
-              <span class="vehicule-date-fin">(Fin : {{ v.dateFin | date:'dd/MM/yyyy' }})</span>
+              <span class="vehicule-date-fin">(Jusqu'au {{ v.dateFin | date:'dd/MM/yyyy' }})</span>
             }
             @if (v.zoneJ1 || v.zoneF3) {
               <span class="vehicule-zones">
