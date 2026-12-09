@@ -14,5 +14,6 @@ export interface VehiculeDio {
     zoneJ1?: string;
     zoneF3?: number;
     enAttente: boolean;
+    dateFin?: string;
 }
 

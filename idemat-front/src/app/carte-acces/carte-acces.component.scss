@@ -27,6 +27,7 @@
   flex-wrap: wrap;
 }
 .vehicule-immat { font-size: 0.95rem; font-weight: 700; color: $text-color-dark; letter-spacing: 0.05em; }
+.vehicule-date-fin { font-size: 0.8rem; color: $text-color-secondary; margin-left: -6px; }
 .vehicule-zones { display: flex; gap: 6px; flex-wrap: wrap; }
 .zone-badge { font-size: 0.75rem; color: $text-color-secondary; background: $border-color-light; border-radius: 4px; padding: 2px 6px; }
 
